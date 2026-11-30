@@ -12,7 +12,11 @@ Pure Python, **zero external packages to install**, and **no keys or secrets in 
 
 ## Screenshots
 
-Chatting with the assistant:
+The graphical window (`python -m mosaed gui`). The glowing head, particle field and wave lines are drawn with plain tkinter canvas calls - no images, no extra packages:
+
+![Graphical window](screenshots/gui-window.png)
+
+Chatting with the assistant in the terminal:
 
 ![Chat demo](screenshots/demo-chat.png)
 
