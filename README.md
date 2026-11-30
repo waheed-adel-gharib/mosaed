@@ -72,7 +72,7 @@ set MOSAED_MODEL=gpt-4o-mini
 
 ## Voice notes
 
-The graphical window (`python -m mosaed gui`) mirrors the design mockup: dark theme, sidebar, chat bubbles, and a mic button that picks an audio file to transcribe. tkinter ships with Python on Windows and macOS; on Linux install python3-tk.
+The graphical window (`python -m mosaed gui`) mirrors the design mockup: dark theme, sidebar, chat bubbles, and a voice-file button that picks an audio file to transcribe (it does not record from the microphone). tkinter ships with Python on Windows and macOS; on Linux install python3-tk.
 
 `transcribe <audio file>` turns a recording into text through any OpenAI-compatible speech API (`MOSAED_API_KEY`, model from `MOSAED_VOICE_MODEL`, default whisper-1). Voice notes sent to the WhatsApp or Telegram bot are downloaded and transcribed the same way, then handled like typed commands. Live microphone recording is not included: the Python standard library cannot capture a mic portably.
 
