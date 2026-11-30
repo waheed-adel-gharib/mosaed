@@ -223,7 +223,7 @@ class MosaedApp:
         self.entry.bind("<Return>", lambda e: self.send_text(self.entry.get()))
         self.entry.insert(0, "Type a command or pick a voice note...")
         self.entry.bind("<FocusIn>", self._clear_placeholder)
-        self.mic = tk.Label(bar, text="mic", bg=PANEL, fg=CYAN,
+        self.mic = tk.Label(bar, text="voice file", bg=PANEL, fg=CYAN,
                             font=("Segoe UI", 10, "bold"), padx=10)
         self.mic.pack(side="left")
         self.mic.bind("<Button-1>", lambda e: self.pick_voice())
