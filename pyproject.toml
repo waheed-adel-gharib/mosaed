@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mosaed"
+version = "0.1.0"
+description = "مساعد ذكي بالعربي للكمبيوتر: يفتح البرامج، يدور على الملفات، يرتب الفولدرات، ويرد على أسئلتك بالذكاء الاصطناعي"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Waheed Adel Gharib"}]
+keywords = ["arabic", "assistant", "cli", "whatsapp", "ai"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: Arabic",
+]
+
+[project.scripts]
+mosaed = "mosaed.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["mosaed*"]
