@@ -1,4 +1,4 @@
-"""الملاحظات والتذكيرات: بتتخزن في ملف JSON على جهاز المستخدم."""
+"""Notes and reminders, stored as JSON on the user's machine."""
 import json
 from datetime import datetime
 from pathlib import Path

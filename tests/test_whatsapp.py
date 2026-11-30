@@ -1,4 +1,4 @@
-"""اختبارات بوت واتساب بحمولات محاكاه محلية (مفيش اتصال حقيقي بميتا)."""
+"""WhatsApp bot tests with locally simulated payloads (no real Meta calls)."""
 import json
 import threading
 import unittest
@@ -13,7 +13,7 @@ VERIFY_TOKEN = "test-verify-token"
 
 class FakeAssistant:
     def handle(self, text):
-        return f"رد: {text}"
+        return f"reply: {text}"
 
 
 class FakeSender:
@@ -33,7 +33,7 @@ SAMPLE_PAYLOAD = {
                     "from": "201006159084",
                     "id": "wamid.x",
                     "type": "text",
-                    "text": {"body": "السلام عليكم"},
+                    "text": {"body": "hello"},
                 }],
             },
         }],
@@ -77,8 +77,7 @@ class TestWebhook(unittest.TestCase):
                                      headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req) as resp:
             self.assertEqual(resp.status, 200)
-        self.assertEqual(self.sender.sent[-1],
-                         ("201006159084", "رد: السلام عليكم"))
+        self.assertEqual(self.sender.sent[-1], ("201006159084", "reply: hello"))
 
     def test_post_status_update_no_reply(self):
         before = len(self.sender.sent)
@@ -92,14 +91,14 @@ class TestWebhook(unittest.TestCase):
     def test_extract_messages(self):
         msgs = extract_messages(SAMPLE_PAYLOAD)
         self.assertEqual(msgs[0]["from"], "201006159084")
-        self.assertEqual(msgs[0]["text"], "السلام عليكم")
+        self.assertEqual(msgs[0]["text"], "hello")
 
 
 class TestSenderConfig(unittest.TestCase):
     def test_unconfigured_raises(self):
         sender = WhatsAppSender(token="", phone_number_id="")
         with self.assertRaises(RuntimeError):
-            sender.send("2010", "اهلا")
+            sender.send("2010", "hi")
 
     def test_request_shape(self):
         calls = []
@@ -119,14 +118,14 @@ class TestSenderConfig(unittest.TestCase):
             return Resp()
 
         sender = WhatsAppSender(token="tok", phone_number_id="123", opener=opener)
-        sender.send("201006159084", "اهلا")
+        sender.send("201006159084", "hi")
         req = calls[0]
         self.assertIn("graph.facebook.com", req.full_url)
         self.assertIn("/123/messages", req.full_url)
         self.assertEqual(req.headers["Authorization"], "Bearer tok")
         body = json.loads(req.data.decode("utf-8"))
         self.assertEqual(body["to"], "201006159084")
-        self.assertEqual(body["text"]["body"], "اهلا")
+        self.assertEqual(body["text"]["body"], "hi")
 
 
 if __name__ == "__main__":

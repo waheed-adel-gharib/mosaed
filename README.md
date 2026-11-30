@@ -1,96 +1,112 @@
-# مساعد — مساعد ذكي بالعربي للكمبيوتر
+# Mosaed — your English-speaking desktop assistant
 
-مساعد شخصي بيتكلم عربي (مصري) من سطر الأوامر: يفتح البرامج والمواقع، يدور على ملفاتك، يرتب فولدراتك، يسجل ملاحظاتك وتذكيراتك، ويجاوب على أي سؤال بالذكاء الاصطناعي. وكمان فيه بوت واتساب رسمي (WhatsApp Business Cloud API) يخلي المساعد يرد عليك في شات.
+<img src="assets/waheed.png" width="90" align="left" alt="Waheed Adel Gharib">
 
-مكتوب ببايثون من غير أي مكتبات خارجية. مفيش مفاتيح ولا أسرار في الكود: كل الإعدادات السرية بتتقرأ من متغيرات البيئة.
+**By [Waheed Adel Gharib](https://github.com/waheed-adel-gharib)**
 
-![محادثة مع مساعد](screenshots/demo-chat.png)
+Mosaed is a personal assistant that lives in your terminal: it opens apps and websites, searches your files, organizes your folders, keeps your notes and reminders, and answers open questions with AI. It also ships with an official WhatsApp bot (Meta WhatsApp Business Cloud API) so it can reply to you in chat.
 
-## التشغيل
+Built with pure Python - **no external packages to install**, and **no keys or secrets in the code**.
 
-المتطلبات: Python 3.9 أو أحدث. مفيش أي حاجة تتسطب.
+<br clear="left">
 
-```bash
-git clone https://github.com/waheed-adel-gharib/mosaed.git
-cd mosaed
-python -m mosaed                 # وضع المحادثة
-python -m mosaed "افتح الحاسبة"   # أمر واحد
-python -m mosaed whatsapp        # تشغيل بوت واتساب
-python -m mosaed config          # حالة الإعدادات
+## Screenshots
+
+Chatting with the assistant:
+
+![Chat demo](screenshots/demo-chat.png)
+
+Organizing a folder and searching files:
+
+![Files demo](screenshots/demo-files.png)
+
+The WhatsApp bot handling a simulated incoming message locally:
+
+![WhatsApp demo](screenshots/demo-whatsapp.png)
+
+## Run it (Windows)
+
+1. Install Python from [python.org](https://www.python.org/downloads/) (check **"Add python.exe to PATH"** during setup).
+2. Download the code: click **Code > Download ZIP** on this page and extract it (or `git clone https://github.com/waheed-adel-gharib/mosaed.git`).
+3. Open a terminal inside the folder (right-click > "Open in Terminal") and run:
+
+```
+python -m mosaed                    # chat mode
+python -m mosaed "open calculator"  # one command
+python -m mosaed whatsapp           # run the WhatsApp bot
+python -m mosaed config             # show settings status
 ```
 
-## الأوامر اللي بيفهمها
+## Commands
 
-| الأمر | مثال |
+| Command | Example |
 |---|---|
-| فتح برنامج | `افتح الحاسبة` / `شغل المفكرة` / `افتح الترمينال` |
-| فتح موقع | `افتح موقع جوجل` / `افتح موقع يوتيوب` |
-| البحث عن ملفات | `دور على ملف تقرير` / `دور على صور في التحميلات` |
-| ترتيب فولدر | `رتب فولدر التحميلات` (أو `... عرض بس` من غير نقل) |
-| الوقت والتاريخ | `الساعة كام` / `النهارده ايه` |
-| معلومات الجهاز | `معلومات الجهاز` |
-| ملاحظات | `سجل ملاحظة ...` / `اعرض ملاحظاتي` / `امسح الملاحظات` |
-| تذكيرات | `فكرني بـ ...` / `اعرض التذكيرات` |
-| أي سؤال تاني | بيتحول للذكاء الاصطناعي (لو المفتاح متظبط) |
+| Open an app | `open calculator` / `open notepad` / `open terminal` |
+| Open a website | `open google.com` / `open youtube` |
+| Find files | `find file report` / `find photos in downloads` |
+| Organize a folder | `organize downloads folder` (or `... preview` - no moving) |
+| Time and date | `what time is it` / `what's today` |
+| System info | `system info` |
+| Notes | `add note ...` / `show notes` / `clear notes` |
+| Reminders | `remind me ...` / `show reminders` |
+| Anything else | answered by AI (if a key is configured) |
 
-![ترتيب الفولدرات والبحث](screenshots/demo-files.png)
+Arabic aliases work too (`افتح الحاسبة`), but English is the interface.
 
-## الذكاء الاصطناعي (اختياري)
+## AI replies (optional)
 
-المساعد شغال بالكامل من غير نت ولا مفاتيح. لو عايزه يرد على الأسئلة المفتوحة بالذكاء الاصطناعي، ظبط المتغيرات دي (أي خدمة متوافقة مع OpenAI API):
+Mosaed works fully offline without any keys. To answer open questions with AI, set these variables (any OpenAI-compatible service):
 
-```bash
-export MOSAED_API_KEY="المفتاح بتاعك"
-export MOSAED_BASE_URL="https://api.openai.com/v1"   # أو OpenRouter أو Ollama محلي
-export MOSAED_MODEL="gpt-4o-mini"
+```
+set MOSAED_API_KEY=your-key
+set MOSAED_BASE_URL=https://api.openai.com/v1
+set MOSAED_MODEL=gpt-4o-mini
 ```
 
-## بوت واتساب (WhatsApp Business Cloud API الرسمي)
+## WhatsApp bot (official Cloud API)
 
-البوت بيستقبل الرسايل على Webhook ويرد عن طريق Graph API. مفيش مكتبات واتساب غير رسمية (خطورة حظر الرقم).
+The bot receives messages on a webhook and replies through the Graph API. No unofficial WhatsApp libraries (account ban risk).
 
-الإعداد من [Meta for Developers](https://developers.facebook.com/):
+Setup from [Meta for Developers](https://developers.facebook.com/):
 
-1. اعمل تطبيق جديد نوعه Business وفعّل منتج WhatsApp.
-2. ميتا بتديك **رقم اختبار مجاني** للتطوير، ورقمك الشخصي تضيفه كمستلم تجريبي (للتجربة بس — للإطلاق الحقيقي محتاج رقم مخصوص للبوت).
-3. انسخ Access Token المؤقت و Phone Number ID.
-4. ظبط المتغيرات (شوف `.env.example`):
+1. Create a new Business app and add the WhatsApp product.
+2. Meta gives you a **free test number** for development; add your own number as a test recipient (a real launch needs a dedicated number).
+3. Copy the temporary access token and the Phone Number ID.
+4. Set the variables (see `.env.example`):
 
-```bash
-export WHATSAPP_VERIFY_TOKEN="كلمة سر تختارها"
-export WHATSAPP_ACCESS_TOKEN="التوكن من ميتا"
-export WHATSAPP_PHONE_NUMBER_ID="رقم الID من ميتا"
-python -m mosaed whatsapp   # بيشتغل على بورت 8000
+```
+set WHATSAPP_VERIFY_TOKEN=a-password-you-choose
+set WHATSAPP_ACCESS_TOKEN=token-from-meta
+set WHATSAPP_PHONE_NUMBER_ID=phone-number-id-from-meta
+python -m mosaed whatsapp
 ```
 
-5. للتجربة من موبايلك، افتح نفق للسيرفر: `ngrok http 8000` وحط الرابط في إعدادات الـ Webhook في لوحة ميتا.
+5. For testing from your phone, expose the server with `ngrok http 8000` and paste the URL in the webhook settings in the Meta dashboard.
 
-**بصراحة:** البوت اتجرب محلياً بحمولات محاكاة (شوف الصورة والاختبارات). الإرسال الحقيقي على واتساب محتاج إتمام الإعداد على حساب Meta Business ولم يتم تجربته بعد.
+**Honesty note:** the bot was tested locally with simulated payloads (see the screenshot and the tests). Real delivery on WhatsApp needs the Meta Business setup above and hasn't been tested live yet.
 
-![محاكاة محلية للويب هوك](screenshots/demo-whatsapp.png)
+## Tests
 
-## الاختبارات
-
-```bash
+```
 python -m unittest discover -s tests -v
 ```
 
-30 اختبار بيغطوا: تحليل الأوامر العربية، البحث والترتيب، الملاحظات، شكل طلبات الـ API، والـ Webhook بحمولات محاكاة.
+32 tests cover: command parsing, file search and organizing, notes, API request shapes, and the webhook with simulated payloads.
 
-## الحدود الحالية (بصراحة)
+## Current limits (honest list)
 
-- اتجرب على لينكس فعلياً. خريطة فتح البرامج على ويندوز وماك موجودة بس مش متجربة على أجهزة حقيقية.
-- التذكيرات بتتسجل في قائمة، مفيش منبه بيرن في الخلفية.
-- الأوامر الصوتية مش موجودة لسه (على الخطة).
-- بوت واتساب متجرب بحمولات محاكاة فقط، مش على رقم حقيقي.
+- Tested on Linux. The Windows/macOS app-opening map is written but not yet tested on real machines.
+- Reminders are saved to a list; there's no background alarm yet.
+- No voice commands yet (on the roadmap).
+- The WhatsApp bot was tested with simulated payloads only, not a live number.
 
-## خطة التطوير
+## Roadmap
 
-- أوامر صوتية (ميكروفون + رد صوتي)
-- واجهة رسومية بسيطة
-- منبه حقيقي للتذكيرات
-- نشر البوت على رقم واتساب مخصوص
+- Voice commands (microphone + spoken replies)
+- A simple graphical interface
+- A real background alarm for reminders
+- Publishing the bot on a dedicated WhatsApp number
 
-## المساهمة والترخيص
+## Contributing and license
 
-أي اقتراح أو Pull Request مرحب بيه. الترخيص MIT — شوف ملف [LICENSE](LICENSE).
+Suggestions and pull requests are welcome. MIT license - see [LICENSE](LICENSE).

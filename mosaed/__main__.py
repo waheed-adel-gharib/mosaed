@@ -1,9 +1,9 @@
-"""تشغيل مساعد من سطر الأوامر:
+"""Run Mosaed from the command line:
 
-    python -m mosaed                 وضع المحادثه
-    python -m mosaed "افتح الحاسبة"   أمر واحد وخلاص
-    python -m mosaed whatsapp        تشغيل بوت واتساب (Webhook)
-    python -m mosaed config          حاله الإعدادات
+    python -m mosaed                    interactive chat
+    python -m mosaed "open calculator"  single command
+    python -m mosaed whatsapp           run the WhatsApp bot (webhook)
+    python -m mosaed config             show config status
 """
 import sys
 
@@ -11,16 +11,16 @@ from .ai import AIClient
 from .assistant import Assistant
 from .config import CONFIG_PATH
 
-BANNER = """مساعد - مساعدك الذكي بالعربي للكمبيوتر
-اكتب «الاوامر» عشان تشوف اللي أقدر أعمله، و«خروج» عشان تقفل."""
+BANNER = """Mosaed - your English-speaking desktop assistant
+Type 'help' to see what I can do, 'exit' to quit."""
 
 
 def _config_status():
     ai = AIClient()
-    lines = [f"ملف الإعدادات: {CONFIG_PATH}",
-             f"مفتاح الذكاء الاصطناعي: {'متظبط' if ai.configured else 'مش متظبط'}",
-             f"الخدمه: {ai.base_url}",
-             f"الموديل: {ai.model}"]
+    lines = [f"Config file: {CONFIG_PATH}",
+             f"AI key: {'configured' if ai.configured else 'not configured'}",
+             f"Service: {ai.base_url}",
+             f"Model: {ai.model}"]
     return "\n".join(lines)
 
 
@@ -39,22 +39,21 @@ def main(argv=None):
 
     assistant = Assistant()
     if args:
-        reply = assistant.handle(" ".join(args))
-        print(reply)
+        print(assistant.handle(" ".join(args)))
         return 0
 
     print(BANNER)
     while True:
         try:
-            text = input("أنت: ").strip()
+            text = input("You: ").strip()
         except (EOFError, KeyboardInterrupt):
             print()
             break
         reply = assistant.handle(text)
         if reply == "__EXIT__":
-            print("مساعد: مع السلامه!")
+            print("Mosaed: Bye!")
             break
-        print(f"مساعد: {reply}")
+        print(f"Mosaed: {reply}")
     return 0
 
 

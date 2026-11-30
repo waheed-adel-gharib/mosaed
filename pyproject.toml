@@ -1,24 +1,24 @@
-[build-system]
-requires = ["setuptools>=61"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "mosaed"
-version = "0.1.0"
-description = "مساعد ذكي بالعربي للكمبيوتر: يفتح البرامج، يدور على الملفات، يرتب الفولدرات، ويرد على أسئلتك بالذكاء الاصطناعي"
+version = "0.2.0"
+description = "Mosaed: an English-speaking desktop assistant - opens apps, searches files, organizes folders, answers with AI, plus an official WhatsApp bot"
 readme = "README.md"
 requires-python = ">=3.9"
 license = {text = "MIT"}
 authors = [{name = "Waheed Adel Gharib"}]
-keywords = ["arabic", "assistant", "cli", "whatsapp", "ai"]
+keywords = ["assistant", "cli", "whatsapp", "ai", "desktop"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
-    "Natural Language :: Arabic",
+    "Natural Language :: English",
 ]
 
 [project.scripts]
 mosaed = "mosaed.__main__:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["mosaed*"]

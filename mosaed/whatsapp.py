@@ -1,10 +1,10 @@
-"""بوت واتساب رسمي عبر Meta WhatsApp Business Cloud API.
+"""Official WhatsApp bot via the Meta WhatsApp Business Cloud API.
 
-- استقبال الرسايل: Webhook على HTTP (تحقق GET + رسايل POST).
-- إرسال الردود: Graph API (POST /{phone_number_id}/messages).
-- المفاتيح من متغيرات البيئة فقط: WHATSAPP_VERIFY_TOKEN,
+- Receiving: HTTP webhook (GET verification + POST messages).
+- Sending: Graph API (POST /{phone_number_id}/messages).
+- Secrets come from environment variables only: WHATSAPP_VERIFY_TOKEN,
   WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID.
-- ممنوع استخدام مكتبات واتساب غير رسمية (خطر حظر الرقم).
+- No unofficial WhatsApp libraries (account ban risk).
 """
 import json
 import os
@@ -13,11 +13,11 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-NON_TEXT_REPLY = "وصلتني رساله مش مكتوبه، لسه بفهم الكلام المكتوب بس."
+NON_TEXT_REPLY = "I can only handle text messages for now."
 
 
 class WhatsAppSender:
-    """بيبعت رسايل نصية عبر Cloud API."""
+    """Sends text messages through the Cloud API."""
 
     def __init__(self, token=None, phone_number_id=None, api_version=None, opener=None):
         self.token = token if token is not None else os.environ.get("WHATSAPP_ACCESS_TOKEN", "")
@@ -33,7 +33,7 @@ class WhatsAppSender:
     def send(self, to, text, timeout=30):
         if not self.configured:
             raise RuntimeError(
-                "إعدادات واتساب ناقصه: WHATSAPP_ACCESS_TOKEN / WHATSAPP_PHONE_NUMBER_ID")
+                "Missing WhatsApp settings: WHATSAPP_ACCESS_TOKEN / WHATSAPP_PHONE_NUMBER_ID")
         url = (f"https://graph.facebook.com/{self.api_version}/"
                f"{self.phone_number_id}/messages")
         body = json.dumps({
@@ -51,11 +51,11 @@ class WhatsAppSender:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             detail = e.read().decode("utf-8", "replace")[:300]
-            raise RuntimeError(f"فشل إرسال الرساله ({e.code}): {detail}") from e
+            raise RuntimeError(f"Failed to send the message ({e.code}): {detail}") from e
 
 
 def extract_messages(payload):
-    """يطلّع الرسايل النصية من webhook payload بتاع ميتا."""
+    """Pull text messages out of a Meta webhook payload."""
     out = []
     for entry in payload.get("entry", []):
         for change in entry.get("changes", []):
@@ -101,7 +101,7 @@ def make_handler(assistant, sender, verify_token):
                 text = msg["text"] if msg["type"] == "text" else NON_TEXT_REPLY
                 reply = assistant.handle(text) if msg["type"] == "text" else text
                 if reply == "__EXIT__":
-                    reply = "مع السلامه!"
+                    reply = "Bye!"
                 try:
                     sender.send(msg["from"], reply)
                 except RuntimeError as e:
@@ -120,18 +120,12 @@ def run(host="0.0.0.0", port=None, assistant=None, sender=None):
     port = int(port or os.environ.get("WHATSAPP_PORT") or 8000)
     verify_token = os.environ.get("WHATSAPP_VERIFY_TOKEN", "")
     if not verify_token:
-        raise SystemExit("ظبط WHATSAPP_VERIFY_TOKEN الأول (شوف .env.example).")
+        raise SystemExit("Set WHATSAPP_VERIFY_TOKEN first (see .env.example).")
     assistant = assistant or Assistant()
     sender = sender or WhatsAppSender()
-    if not sender.configured:
-        print("[whatsapp] تحذير: WHATSAPP_ACCESS_TOKEN / WHATSAPP_PHONE_NUMBER_ID "
-              "مش متظبطين، الردود مش هتتبعت.")
-    server = HTTPServer((host, port), make_handler(assistant, sender, verify_token))
-    print(f"بوت واتساب شغال على http://{host}:{port}/webhook")
-    print("للتجربه المحليه استخدم ngrok: ngrok http", port)
+    print(f"WhatsApp bot listening on http://{host}:{port}/webhook")
+    print("For local testing expose it with: ngrok http", port)
     try:
-        server.serve_forever()
+        HTTPServer((host, port), make_handler(assistant, sender, verify_token)).serve_forever()
     except KeyboardInterrupt:
         pass
-    finally:
-        server.server_close()

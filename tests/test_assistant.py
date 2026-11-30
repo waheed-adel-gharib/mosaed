@@ -1,4 +1,3 @@
-import io
 import json
 import tempfile
 import unittest
@@ -40,21 +39,21 @@ class TestAIClient(unittest.TestCase):
         client = AIClient(api_key="")
         self.assertFalse(client.configured)
         with self.assertRaises(AIError):
-            client.chat([{"role": "user", "content": "اهلا"}])
+            client.chat([{"role": "user", "content": "hi"}])
 
     def test_request_shape_and_reply(self):
-        payload = {"choices": [{"message": {"content": "اهلا بيك!"}}]}
+        payload = {"choices": [{"message": {"content": "Hello there!"}}]}
         opener = fake_opener(payload)
         client = AIClient(api_key="k", base_url="https://x.test/v1",
                           model="m", opener=opener)
-        reply = client.chat([{"role": "user", "content": "اهلا"}])
-        self.assertEqual(reply, "اهلا بيك!")
+        reply = client.chat([{"role": "user", "content": "hi"}])
+        self.assertEqual(reply, "Hello there!")
         req = opener.calls[0]
         self.assertEqual(req.full_url, "https://x.test/v1/chat/completions")
         self.assertEqual(req.headers["Authorization"], "Bearer k")
         body = json.loads(req.data.decode("utf-8"))
         self.assertEqual(body["model"], "m")
-        self.assertEqual(body["messages"][-1]["content"], "اهلا")
+        self.assertEqual(body["messages"][-1]["content"], "hi")
 
 
 class TestAssistant(unittest.TestCase):
@@ -68,45 +67,44 @@ class TestAssistant(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_time_and_date(self):
-        self.assertIn("الساعه", self.assistant.handle("الساعة كام"))
-        self.assertIn("النهارده", self.assistant.handle("النهارده ايه"))
+        self.assertIn("It's", self.assistant.handle("what time is it"))
+        self.assertIn("Today is", self.assistant.handle("what's today"))
 
     def test_notes_flow(self):
-        self.assertIn("سجلت", self.assistant.handle("سجل ملاحظة اكلم احمد بكره"))
-        listed = self.assistant.handle("اعرض ملاحظاتي")
-        self.assertIn("اكلم احمد بكره", listed)
-        self.assertIn("مسحت", self.assistant.handle("امسح الملاحظات"))
+        self.assertIn("Noted", self.assistant.handle("add note call Ahmed tomorrow"))
+        self.assertIn("call Ahmed tomorrow", self.assistant.handle("show notes"))
+        self.assertIn("Cleared", self.assistant.handle("clear notes"))
 
     def test_reminder_is_honest_about_no_alarm(self):
-        reply = self.assistant.handle("فكرني بمعاد الدكتور")
-        self.assertIn("مفيش منبه", reply)
+        reply = self.assistant.handle("remind me about the doctor")
+        self.assertIn("no background alarm", reply)
 
     def test_ai_fallback_without_key(self):
-        reply = self.assistant.handle("ايه عاصمة اليابان؟")
+        reply = self.assistant.handle("what is the capital of Japan?")
         self.assertIn("MOSAED_API_KEY", reply)
 
     def test_organize_missing_folder(self):
-        reply = self.assistant.handle("رتب فولدر مش_موجود_خالص")
-        self.assertIn("مش لاقي فولدر", reply)
+        reply = self.assistant.handle("organize no_such_folder")
+        self.assertIn("can't find a folder", reply)
 
     def test_exit(self):
-        self.assertEqual(self.assistant.handle("خروج"), "__EXIT__")
+        self.assertEqual(self.assistant.handle("exit"), "__EXIT__")
 
 
 class TestSysInfo(unittest.TestCase):
     def test_formats(self):
         now = datetime(2026, 11, 30, 15, 5)
-        self.assertEqual(now_text(now), "الساعه دلوقتي 3:05 مساءً")
-        self.assertEqual(today_text(now), "النهارده الاثنين 30 نوفمبر 2026")
+        self.assertEqual(now_text(now), "It's 3:05 PM")
+        self.assertEqual(today_text(now), "Today is Monday, November 30, 2026")
 
 
 class TestNotesStore(unittest.TestCase):
     def test_add_list_clear(self):
         with tempfile.TemporaryDirectory() as d:
             store = NotesStore(d)
-            store.add("ملاحظه", kind="note")
-            store.add("تذكير", kind="reminder")
-            self.assertEqual(len(store.list("note")), 1)
+            store.add("call Ahmed")
+            store.add("doctor", kind="reminder")
+            self.assertEqual(len(store.list()), 2)
             self.assertEqual(len(store.list("reminder")), 1)
             self.assertEqual(store.clear("note"), 1)
             self.assertEqual(len(store.list()), 1)

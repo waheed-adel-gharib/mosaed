@@ -1,7 +1,7 @@
-"""إعدادات مساعد: متغيرات البيئة أولاً، وبعدها ملف ~/.mosaed/config.json.
+"""Settings: environment variables first, then ~/.mosaed/config.json.
 
-ممنوع نحط أي مفاتيح سرية في الكود أو في المستودع. المفاتيح تتقرأ من
-متغيرات البيئة أو من ملف الإعدادات على جهاز المستخدم فقط.
+Secrets never live in the code or the repo - they are read from
+environment variables or the user's local config file only.
 """
 import json
 import os
@@ -19,5 +19,5 @@ def load_config():
 
 
 def get(key, default=""):
-    """متغير البيئة يكسب على ملف الإعدادات."""
+    """Environment variable wins over the config file."""
     return os.environ.get(key) or load_config().get(key) or default
