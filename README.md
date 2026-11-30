@@ -4,7 +4,7 @@
 
 **By [Waheed Adel Gharib](https://github.com/waheed-adel-gharib)**
 
-Type what you want in plain English. Mosaed opens your apps, finds your files, tidies your messy folders, keeps your notes and reminders, transcribes your voice notes, and answers open questions with AI. It even chats back on WhatsApp and Telegram through their official APIs, with a safety guard so only you can trigger actions.
+Type what you want in plain English. Mosaed opens your apps, finds your files, tidies your messy folders, keeps your notes and reminders, transcribes your voice notes, and answers open questions with AI. It also includes WhatsApp and Telegram bots that use the official APIs, with a safety guard so only you can trigger actions. Those bots are written and tested locally with simulated messages; no Meta app or bot token is connected yet, so nothing is live on either channel.
 
 Pure Python, **zero external packages to install**, and **no keys or secrets in the code**.
 
@@ -14,7 +14,7 @@ Pure Python, **zero external packages to install**, and **no keys or secrets in 
 
 The graphical window (`python -m mosaed gui`). The glowing head, particle field and wave lines are drawn with plain tkinter canvas calls - no images, no extra packages:
 
-![Graphical window](screenshots/gui-window.png)
+![Graphical window](screenshots/window.png)
 
 Chatting with the assistant in the terminal:
 
@@ -103,7 +103,7 @@ python -m mosaed whatsapp
 
 5. For testing from your phone, expose the server with `ngrok http 8000` and paste the URL in the webhook settings in the Meta dashboard.
 
-**Honesty note:** the bot was tested locally with simulated payloads (see the screenshot and the tests). Real delivery on WhatsApp needs the Meta Business setup above and hasn't been tested live yet.
+**Status today: not connected.** No Meta app exists for this project yet, so nothing is live on WhatsApp. What is done: the webhook, the Graph API replies, the owner allowlist and the tests, all exercised with simulated payloads (see the screenshot). What is left: the Meta Business setup above, a token, and a public HTTPS URL for the webhook. Live delivery has not been tested.
 
 ### Telegram (official Bot API)
 
@@ -135,7 +135,7 @@ python -m unittest discover -s tests -v
 - Reminders are saved to a list; there's no background alarm yet.
 - Voice input is file-based (or voice notes via the bots); no live microphone recording.
 - The WhatsApp and Telegram bots were tested with simulated payloads only, not live accounts.
-- The GUI is new: its display-free logic is tested, but the window itself was not run in the test environment (no tkinter there). Report any rough edges.
+- The GUI was run and captured on Linux (see the screenshot at the top); it has not been run on Windows or macOS yet. Its display-free logic is covered by the tests.
 
 ## Roadmap
 
