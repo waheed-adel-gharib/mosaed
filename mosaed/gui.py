@@ -208,8 +208,9 @@ class MosaedApp:
         head.pack(side="top", fill="x", padx=16, pady=(12, 8))
         tk.Label(head, text="Chat with Mosaed", bg=PANEL, fg="#eef7ff",
                  font=("Segoe UI", 11, "bold"), anchor="w").pack(side="left")
-        tk.Label(head, text="online", bg=PANEL, fg=CYAN,
-                 font=("Segoe UI", 9), anchor="e").pack(side="right")
+        self.mode = tk.Label(head, text="", bg=PANEL, fg=CYAN_MID,
+                             font=("Segoe UI", 9), anchor="e")
+        self.mode.pack(side="right")
         tk.Frame(main, bg=BORDER, height=1).pack(side="top", fill="x", padx=16)
 
         bar = tk.Frame(main, bg=PANEL)
@@ -275,8 +276,18 @@ class MosaedApp:
             self.entry.delete(0, "end")
 
     def _refresh_status(self):
-        ai = "AI key: configured" if self.assistant.ai.configured else "AI key: not set"
-        self.art.itemconfig(self.status, text="\u25CF local assistant: ready\n\u25CF " + ai)
+        """Say exactly what is live: local commands work, AI and channels need keys."""
+        if self.assistant.ai.configured:
+            ai = "AI key: configured"
+            mode = "local + AI"
+            colour = CYAN
+        else:
+            ai = "AI key: not set (local commands only)"
+            mode = "local only"
+            colour = CYAN_MID
+        self.art.itemconfig(self.status, text="\u25CF local commands: ready\n\u25CF " + ai)
+        if hasattr(self, "mode"):
+            self.mode.config(text=mode, fg=colour)
 
     def add(self, sender, text):
         self.chat.config(state="normal")
