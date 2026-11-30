@@ -1,7 +1,7 @@
 """The assistant's brain: routes parsed commands to actions and replies."""
 from pathlib import Path
 
-from . import apps, fileops, sysinfo
+from . import apps, fileops, sysinfo, voice
 from .ai import AIClient, AIError
 from .commands import parse
 from .notes import NotesStore
@@ -14,6 +14,7 @@ HELP_TEXT = """Here's what I understand:
 - what time is it / what's today / system info
 - add note ... / show notes / clear notes
 - remind me ... / show reminders
+- transcribe <audio file> (voice notes to text, needs MOSAED_API_KEY)
 - anything else gets answered by AI (if a key is configured)
 - exit"""
 
@@ -56,6 +57,8 @@ class Assistant:
             return self._search(cmd.arg)
         if intent == "organize":
             return self._organize(cmd.arg, cmd.dry_run)
+        if intent == "transcribe":
+            return self._transcribe(cmd.arg)
         if intent == "note_add":
             if not cmd.arg:
                 return "Note what? For example: 'add note call Ahmed tomorrow'."
@@ -115,7 +118,7 @@ class Assistant:
 
     def _organize(self, arg, dry_run):
         folder = fileops.resolve_folder(arg, self.home)
-        if folder is None:
+        if folder is None or not folder.is_dir():
             return ("Which folder? For example: 'organize downloads folder'."
                     if not arg else f"I can't find a folder called '{arg}'.")
         moves, skipped = fileops.organize_folder(folder, dry_run=dry_run)
@@ -129,6 +132,15 @@ class Assistant:
         if len(moves) > 10:
             lines.append(f"... and {len(moves) - 10} more files.")
         return "\n".join(lines)
+
+    def _transcribe(self, arg):
+        if not arg:
+            return ("Transcribe what? For example: 'transcribe voice-note.ogg'. "
+                    "Needs MOSAED_API_KEY (see .env.example).")
+        try:
+            return f"Transcript: {voice.transcribe_file(arg)}"
+        except voice.VoiceError as e:
+            return str(e)
 
     def _list_notes(self, kind, title):
         notes = self.notes.list(kind)

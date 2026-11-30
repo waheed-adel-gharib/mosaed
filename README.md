@@ -1,12 +1,12 @@
-# Mosaed — your English-speaking desktop assistant
+# Mosaed: an AI assistant that lives in your terminal
 
 <img src="assets/waheed.png" width="90" align="left" alt="Waheed Adel Gharib">
 
 **By [Waheed Adel Gharib](https://github.com/waheed-adel-gharib)**
 
-Mosaed is a personal assistant that lives in your terminal: it opens apps and websites, searches your files, organizes your folders, keeps your notes and reminders, and answers open questions with AI. It also ships with an official WhatsApp bot (Meta WhatsApp Business Cloud API) so it can reply to you in chat.
+Type what you want in plain English. Mosaed opens your apps, finds your files, tidies your messy folders, keeps your notes and reminders, transcribes your voice notes, and answers open questions with AI. It even chats back on WhatsApp and Telegram through their official APIs, with a safety guard so only you can trigger actions.
 
-Built with pure Python - **no external packages to install**, and **no keys or secrets in the code**.
+Pure Python, **zero external packages to install**, and **no keys or secrets in the code**.
 
 <br clear="left">
 
@@ -20,7 +20,7 @@ Organizing a folder and searching files:
 
 ![Files demo](screenshots/demo-files.png)
 
-The WhatsApp bot handling a simulated incoming message locally:
+The WhatsApp bot handling a voice note, refusing a stranger, and confirming a risky command (all simulated locally):
 
 ![WhatsApp demo](screenshots/demo-whatsapp.png)
 
@@ -34,6 +34,7 @@ The WhatsApp bot handling a simulated incoming message locally:
 python -m mosaed                    # chat mode
 python -m mosaed "open calculator"  # one command
 python -m mosaed whatsapp           # run the WhatsApp bot
+python -m mosaed telegram           # run the Telegram bot
 python -m mosaed config             # show settings status
 ```
 
@@ -49,6 +50,7 @@ python -m mosaed config             # show settings status
 | System info | `system info` |
 | Notes | `add note ...` / `show notes` / `clear notes` |
 | Reminders | `remind me ...` / `show reminders` |
+| Voice notes | `transcribe voice-note.ogg` (needs `MOSAED_API_KEY`) |
 | Anything else | answered by AI (if a key is configured) |
 
 Arabic aliases work too (`افتح الحاسبة`), but English is the interface.
@@ -63,7 +65,18 @@ set MOSAED_BASE_URL=https://api.openai.com/v1
 set MOSAED_MODEL=gpt-4o-mini
 ```
 
-## WhatsApp bot (official Cloud API)
+## Voice notes
+
+`transcribe <audio file>` turns a recording into text through any OpenAI-compatible speech API (`MOSAED_API_KEY`, model from `MOSAED_VOICE_MODEL`, default whisper-1). Voice notes sent to the WhatsApp or Telegram bot are downloaded and transcribed the same way, then handled like typed commands. Live microphone recording is not included: the Python standard library cannot capture a mic portably.
+
+## Chat bots with a safety guard (WhatsApp + Telegram)
+
+Both bots run your commands from chat, with two safety layers always on:
+
+1. **Allow-list:** only owner IDs in `MOSAED_OWNER_IDS` (your WhatsApp number and/or Telegram user ID) can trigger anything. Everyone else gets a polite refusal. If the variable is not set, remote commands are disabled entirely.
+2. **Confirmation:** risky commands (opening apps or websites, organizing or modifying files, clearing notes) must be confirmed: the bot asks first, and only a YES runs them.
+
+### WhatsApp (official Cloud API)
 
 The bot receives messages on a webhook and replies through the Graph API. No unofficial WhatsApp libraries (account ban risk).
 
@@ -85,27 +98,44 @@ python -m mosaed whatsapp
 
 **Honesty note:** the bot was tested locally with simulated payloads (see the screenshot and the tests). Real delivery on WhatsApp needs the Meta Business setup above and hasn't been tested live yet.
 
+### Telegram (official Bot API)
+
+1. Create a bot with [@BotFather](https://t.me/BotFather) and copy its token.
+2. Set the variables:
+
+```
+set TELEGRAM_BOT_TOKEN=token-from-botfather
+set MOSAED_OWNER_IDS=your-telegram-user-id
+python -m mosaed telegram
+```
+
+3. Expose the server (`ngrok http 8001`) and register the webhook:
+   `curl -F url=https://YOUR-URL/webhook https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook`
+
+**Honesty note:** same as WhatsApp, tested locally with simulated payloads only.
+
 ## Tests
 
 ```
 python -m unittest discover -s tests -v
 ```
 
-32 tests cover: command parsing, file search and organizing, notes, API request shapes, and the webhook with simulated payloads.
+52 tests cover: command parsing, file search and organizing, notes, API request shapes (AI, speech, WhatsApp, Telegram), the channel safety guard, and both webhooks with simulated payloads including voice notes.
 
 ## Current limits (honest list)
 
 - Tested on Linux. The Windows/macOS app-opening map is written but not yet tested on real machines.
 - Reminders are saved to a list; there's no background alarm yet.
-- No voice commands yet (on the roadmap).
-- The WhatsApp bot was tested with simulated payloads only, not a live number.
+- Voice input is file-based (or voice notes via the bots); no live microphone recording.
+- The WhatsApp and Telegram bots were tested with simulated payloads only, not live accounts.
+- The interface is the terminal; a graphical window is on the roadmap.
 
 ## Roadmap
 
-- Voice commands (microphone + spoken replies)
-- A simple graphical interface
+- A graphical desktop window with a chat interface (design preview coming)
+- Live microphone voice commands (needs a recording library)
 - A real background alarm for reminders
-- Publishing the bot on a dedicated WhatsApp number
+- Publishing the bots on dedicated numbers
 
 ## Contributing and license
 

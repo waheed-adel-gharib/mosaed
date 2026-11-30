@@ -6,6 +6,10 @@ since they cost nothing (same normalizer).
 import re
 from dataclasses import dataclass
 
+# Channel commands that can change the computer and need a YES confirmation
+# (organize in preview/dry mode is safe and runs directly).
+RISKY_INTENTS = {"open", "organize", "note_clear"}
+
 _DIACRITICS = re.compile(r"[ً-ْٰـ]")
 
 
@@ -71,7 +75,13 @@ def parse(text):
         return Parsed("search", arg_after(1))
     if first in {"organize", "organise", "sort", "tidy", "رتب", "نظم"}:
         dry = any(w in words for w in ("preview", "dry", "عرض", "بس")) or "without moving" in joined
-        return Parsed("organize", arg_after(1), dry)
+        arg = arg_after(1)
+        if dry:
+            arg = re.sub(r"\s+(preview only|preview|dry run|dry|without moving|عرض|بس)\s*$",
+                         "", arg, flags=re.IGNORECASE).strip()
+        return Parsed("organize", arg, dry)
+    if first in {"transcribe", "تفريغ"} or joined.startswith("transcribe "):
+        return Parsed("transcribe", arg_after(1))
     if first in {"open", "launch", "start", "run", "افتح", "شغل"}:
         return Parsed("open", arg_after(1))
     return Parsed("ai", raw)

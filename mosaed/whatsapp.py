@@ -5,15 +5,26 @@
 - Secrets come from environment variables only: WHATSAPP_VERIFY_TOKEN,
   WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID.
 - No unofficial WhatsApp libraries (account ban risk).
+- Safety: every message passes through guard.Guard: only owner IDs in
+  MOSAED_OWNER_IDS can trigger anything, and risky commands need a YES
+  confirmation first.
+- Voice notes: audio messages are downloaded from the Graph API and
+  transcribed with the configured speech API (MOSAED_API_KEY), then the
+  transcript is handled like a typed command.
 """
 import json
+import mimetypes
 import os
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-NON_TEXT_REPLY = "I can only handle text messages for now."
+from . import voice
+from .guard import Guard
+
+NON_TEXT_REPLY = "I can only handle text and voice messages for now."
 
 
 class WhatsAppSender:
@@ -34,15 +45,16 @@ class WhatsAppSender:
         if not self.configured:
             raise RuntimeError(
                 "Missing WhatsApp settings: WHATSAPP_ACCESS_TOKEN / WHATSAPP_PHONE_NUMBER_ID")
-        url = (f"https://graph.facebook.com/{self.api_version}/"
-               f"{self.phone_number_id}/messages")
-        body = json.dumps({
+        return self._post(f"{self.phone_number_id}/messages", {
             "messaging_product": "whatsapp",
             "to": to,
             "type": "text",
             "text": {"body": text},
-        }).encode("utf-8")
-        req = urllib.request.Request(url, data=body, headers={
+        }, timeout=timeout)
+
+    def _post(self, path, body, timeout=30):
+        url = f"https://graph.facebook.com/{self.api_version}/{path}"
+        req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {self.token}",
         })
@@ -51,7 +63,39 @@ class WhatsAppSender:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             detail = e.read().decode("utf-8", "replace")[:300]
-            raise RuntimeError(f"Failed to send the message ({e.code}): {detail}") from e
+            raise RuntimeError(f"WhatsApp API call failed ({e.code}): {detail}") from e
+
+    def download_media(self, media_id, dest_dir=None, timeout=60):
+        """Download a media file (e.g. a voice note). Returns the file path."""
+        if not self.configured:
+            raise RuntimeError(
+                "Missing WhatsApp settings: WHATSAPP_ACCESS_TOKEN / WHATSAPP_PHONE_NUMBER_ID")
+        info = self._get(media_id, timeout=timeout)
+        media_url = info.get("url", "")
+        if not media_url:
+            raise RuntimeError("WhatsApp API returned no media URL.")
+        req = urllib.request.Request(
+            media_url, headers={"Authorization": f"Bearer {self.token}"})
+        suffix = mimetypes.guess_extension(info.get("mime_type", "")) or ".bin"
+        dest_dir = dest_dir or tempfile.mkdtemp(prefix="mosaed-wa-")
+        dest = os.path.join(dest_dir, f"voice{suffix}")
+        try:
+            with self._opener(req, timeout=timeout) as resp, open(dest, "wb") as f:
+                f.write(resp.read())
+        except urllib.error.HTTPError as e:
+            raise RuntimeError(f"Media download failed ({e.code}).") from e
+        return dest
+
+    def _get(self, path, timeout=30):
+        url = f"https://graph.facebook.com/{self.api_version}/{path}"
+        req = urllib.request.Request(
+            url, headers={"Authorization": f"Bearer {self.token}"})
+        try:
+            with self._opener(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", "replace")[:300]
+            raise RuntimeError(f"WhatsApp API call failed ({e.code}): {detail}") from e
 
 
 def extract_messages(payload):
@@ -65,11 +109,27 @@ def extract_messages(payload):
                     "from": msg.get("from", ""),
                     "type": msg.get("type", ""),
                     "text": (msg.get("text") or {}).get("body", ""),
+                    "audio_id": (msg.get("audio") or {}).get("id", ""),
                 })
     return out
 
 
-def make_handler(assistant, sender, verify_token):
+def make_handler(assistant, sender, verify_token, guard=None, transcriber=None):
+    guard = guard or Guard()
+    transcriber = transcriber or voice.transcribe_file
+
+    def resolve_text(msg):
+        """Turn an incoming message into command text, transcribing audio."""
+        if msg["type"] == "text":
+            return msg["text"]
+        if msg["type"] == "audio" and msg["audio_id"]:
+            try:
+                path = sender.download_media(msg["audio_id"])
+                return transcriber(path)
+            except (RuntimeError, voice.VoiceError) as e:
+                return f"__ERROR__:{e}"
+        return None
+
     class Handler(BaseHTTPRequestHandler):
         def _send(self, code, body=b""):
             if isinstance(body, str):
@@ -98,10 +158,14 @@ def make_handler(assistant, sender, verify_token):
                 self._send(400, "bad request")
                 return
             for msg in extract_messages(payload):
-                text = msg["text"] if msg["type"] == "text" else NON_TEXT_REPLY
-                reply = assistant.handle(text) if msg["type"] == "text" else text
-                if reply == "__EXIT__":
-                    reply = "Bye!"
+                text = resolve_text(msg)
+                if text is None:
+                    reply = NON_TEXT_REPLY
+                elif text.startswith("__ERROR__:"):
+                    reply = ("I got your voice note but could not transcribe it: "
+                             f"{text[len('__ERROR__:'):]}")
+                else:
+                    reply = guard.handle(msg["from"], text, assistant)
                 try:
                     sender.send(msg["from"], reply)
                 except RuntimeError as e:

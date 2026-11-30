@@ -26,6 +26,16 @@ class TestParse(unittest.TestCase):
         self.assertTrue(parse("organize downloads folder preview").dry_run)
         self.assertFalse(parse("organize downloads folder").dry_run)
 
+    def test_organize_preview_strips_keyword_from_path(self):
+        cmd = parse("organize /tmp/mosaed_demo preview")
+        self.assertTrue(cmd.dry_run)
+        self.assertEqual(cmd.arg, "/tmp/mosaed_demo")
+
+    def test_transcribe(self):
+        cmd = parse("transcribe voice-note.ogg")
+        self.assertEqual(cmd.intent, "transcribe")
+        self.assertEqual(cmd.arg, "voice-note.ogg")
+
     def test_notes_and_reminders(self):
         self.assertEqual(parse("add note call Ahmed").intent, "note_add")
         self.assertEqual(parse("show notes").intent, "note_list")
