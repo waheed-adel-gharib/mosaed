@@ -1,6 +1,7 @@
 """Run Mosaed from the command line:
 
     python -m mosaed                    interactive chat
+    python -m mosaed gui                graphical chat window (tkinter)
     python -m mosaed "open calculator"  single command
     python -m mosaed whatsapp           run the WhatsApp bot (webhook)
     python -m mosaed telegram           run the Telegram bot (webhook)
@@ -27,6 +28,10 @@ def _config_status():
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
+    if args and args[0] == "gui":
+        from .gui import run as run_gui
+        run_gui()
+        return 0
     if args and args[0] == "whatsapp":
         from .whatsapp import run
         run()

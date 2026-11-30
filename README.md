@@ -31,7 +31,8 @@ The WhatsApp bot handling a voice note, refusing a stranger, and confirming a ri
 3. Open a terminal inside the folder (right-click > "Open in Terminal") and run:
 
 ```
-python -m mosaed                    # chat mode
+python -m mosaed                    # chat mode (terminal)
+python -m mosaed gui                # graphical chat window
 python -m mosaed "open calculator"  # one command
 python -m mosaed whatsapp           # run the WhatsApp bot
 python -m mosaed telegram           # run the Telegram bot
@@ -66,6 +67,8 @@ set MOSAED_MODEL=gpt-4o-mini
 ```
 
 ## Voice notes
+
+The graphical window (`python -m mosaed gui`) mirrors the design mockup: dark theme, sidebar, chat bubbles, and a mic button that picks an audio file to transcribe. tkinter ships with Python on Windows and macOS; on Linux install python3-tk.
 
 `transcribe <audio file>` turns a recording into text through any OpenAI-compatible speech API (`MOSAED_API_KEY`, model from `MOSAED_VOICE_MODEL`, default whisper-1). Voice notes sent to the WhatsApp or Telegram bot are downloaded and transcribed the same way, then handled like typed commands. Live microphone recording is not included: the Python standard library cannot capture a mic portably.
 
@@ -120,7 +123,7 @@ python -m mosaed telegram
 python -m unittest discover -s tests -v
 ```
 
-52 tests cover: command parsing, file search and organizing, notes, API request shapes (AI, speech, WhatsApp, Telegram), the channel safety guard, and both webhooks with simulated payloads including voice notes.
+55 tests cover: command parsing, file search and organizing, notes, API request shapes (AI, speech, WhatsApp, Telegram), the channel safety guard, both webhooks with simulated payloads including voice notes, and the GUI logic that does not need a display.
 
 ## Current limits (honest list)
 
@@ -128,11 +131,10 @@ python -m unittest discover -s tests -v
 - Reminders are saved to a list; there's no background alarm yet.
 - Voice input is file-based (or voice notes via the bots); no live microphone recording.
 - The WhatsApp and Telegram bots were tested with simulated payloads only, not live accounts.
-- The interface is the terminal; a graphical window is on the roadmap.
+- The GUI is new: its display-free logic is tested, but the window itself was not run in the test environment (no tkinter there). Report any rough edges.
 
 ## Roadmap
 
-- A graphical desktop window with a chat interface (design preview coming)
 - Live microphone voice commands (needs a recording library)
 - A real background alarm for reminders
 - Publishing the bots on dedicated numbers
